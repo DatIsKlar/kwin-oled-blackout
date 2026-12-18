@@ -1,0 +1,22 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "DatIsKlar"
+            }
+        ],
+        "Category": "Utilities",
+        "Description": "Blacks out chosen monitors after a timeout in which neither the cursor nor the focused window was on them",
+        "EnabledByDefault": false,
+        "Icon": "video-display",
+        "Id": "oledblackout",
+        "License": "MIT",
+        "Name": "OLED Blackout",
+        "Version": "0.1.0"
+    },
+    "X-KDE-ConfigModule": "kwin/effects/configs/kcm_kwin4_genericscripted",
+    "X-Plasma-API": "declarativescript",
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-MainScript": "ui/main.qml"
+}

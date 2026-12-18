@@ -1,0 +1,51 @@
+[Unit]
+Description=Tell the OLED Blackout KWin script when the user is away
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+# AWAY_SECONDS comes from the script settings (contents/code/sync-away-time.sh).
+Environment=AWAY_SECONDS=300
+EnvironmentFile=-%h/.local/lib/oledblackout/idle.env
+ExecStart=%h/.local/lib/oledblackout/oledblackout-idle ${AWAY_SECONDS}
+Restart=on-failure
+RestartSec=5
+RestartPreventExitStatus=78
+
+# File access: an empty file system with only the system libraries, the helper
+# itself, the Wayland socket and the D-Bus socket in it, all read-only.
+TemporaryFileSystem=/:ro
+BindReadOnlyPaths=/usr /lib /lib64 /etc/ld.so.cache
+BindReadOnlyPaths=%h/.local/lib/oledblackout/oledblackout-idle
+BindReadOnlyPaths=%t/bus -%t/wayland-0 -%t/wayland-1 -%t/wayland-2
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectProc=invisible
+ProcSubset=pid
+PrivatePIDs=yes
+
+# No network, only local sockets.
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+
+# No extra rights.
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+UMask=0077
+
+[Install]
+WantedBy=graphical-session.target
