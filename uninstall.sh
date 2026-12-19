@@ -17,5 +17,9 @@ kwriteconfig6 --file kwinrc --group "Script-$ID" --key Outputs --delete
 kwriteconfig6 --file kwinrc --group "Script-$ID" --key TimeoutSeconds --delete
 kwriteconfig6 --file kwinrc --group "Script-$ID" --key AwayMinutes --delete
 kwriteconfig6 --file kwinrc --group "Script-$ID" --key Debug --delete
+if [ "$(kreadconfig6 --file kwinrc --group Plugins --key hidecursorEnabled)" != "true" ] &&
+    [ "$(kreadconfig6 --file kwinrc --group Effect-hidecursor --key InactivityDuration)" = "1" ]; then
+    kwriteconfig6 --file kwinrc --group Effect-hidecursor --key InactivityDuration --delete
+fi
 
 echo "OLED Blackout removed."

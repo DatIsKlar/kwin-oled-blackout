@@ -25,6 +25,8 @@ Item {
     property bool paused: false
     property bool awayEnabled: true
     property bool away: false
+    property bool hideCursor: false
+    property bool loadedCursorEffect: false
 
     function log(message) {
         if (debug)
@@ -133,6 +135,23 @@ Item {
         log("blacked out " + name + " at " + g.x + "," + g.y + " " + g.width + "x" + g.height);
     }
 
+    // KWin draws the cursor above all windows, so the overlay cannot cover it.
+    // While the cursor's output is black because the user is away, KWin's own
+    // "Hide Cursor" effect is loaded. It shows the cursor again on mouse input.
+    function updateCursor() {
+        const o = overlayFor(cursorOutputName());
+        const hide = away && !!o && o.visible;
+        if (hide === hideCursor)
+            return;
+        hideCursor = hide;
+        if (hide) {
+            cursorEffectState.call();
+        } else if (loadedCursorEffect) {
+            loadedCursorEffect = false;
+            unloadCursorEffect.call();
+        }
+    }
+
     function check() {
         const now = Date.now();
         const cursorOn = cursorOutputName();
@@ -155,6 +174,7 @@ Item {
             if (now - lastActive[name] >= timeoutMs)
                 blackOut(name);
         }
+        updateCursor();
     }
 
     // Called through the two shortcuts below by the oledblackout-idle helper.
@@ -188,6 +208,7 @@ Item {
             if (o)
                 o.visible = false;
         }
+        updateCursor();
     }
 
     Component.onCompleted: {
@@ -259,6 +280,43 @@ Item {
             arguments = ["video-display", message];
             call();
         }
+    }
+
+    // Leaves the effect alone if the user has it enabled anyway.
+    DBusCall {
+        id: cursorEffectState
+
+        service: "org.kde.KWin"
+        path: "/Effects"
+        dbusInterface: "org.kde.kwin.Effects"
+        method: "isEffectLoaded"
+        arguments: ["hidecursor"]
+        onFinished: returnValue => {
+            if (root.hideCursor && !root.loadedCursorEffect && returnValue[0] === false) {
+                root.loadedCursorEffect = true;
+                loadCursorEffect.call();
+            }
+        }
+    }
+
+    DBusCall {
+        id: loadCursorEffect
+
+        service: "org.kde.KWin"
+        path: "/Effects"
+        dbusInterface: "org.kde.kwin.Effects"
+        method: "loadEffect"
+        arguments: ["hidecursor"]
+    }
+
+    DBusCall {
+        id: unloadCursorEffect
+
+        service: "org.kde.KWin"
+        path: "/Effects"
+        dbusInterface: "org.kde.kwin.Effects"
+        method: "unloadEffect"
+        arguments: ["hidecursor"]
     }
 
     // Keeps the monitor dropdown in the script settings current. KWin's

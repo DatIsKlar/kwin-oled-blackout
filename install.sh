@@ -131,6 +131,13 @@ kwriteconfig6 --file kwinrc --group "Script-$ID" --key Outputs "$outputs"
 kwriteconfig6 --file kwinrc --group "Script-$ID" --key TimeoutSeconds "$timeout"
 kwriteconfig6 --file kwinrc --group "Script-$ID" --key AwayMinutes "$away"
 
+# The script loads KWin's "Hide Cursor" effect while a monitor is black because
+# the user is away. Make it hide after 1 s, unless the user configured it.
+if [ "$(kreadconfig6 --file kwinrc --group Plugins --key hidecursorEnabled)" != "true" ] &&
+    [ -z "$(kreadconfig6 --file kwinrc --group Effect-hidecursor --key InactivityDuration)" ]; then
+    kwriteconfig6 --file kwinrc --group Effect-hidecursor --key InactivityDuration 1
+fi
+
 HELPER=0
 if build_helper; then
     install -Dm644 "$HERE/helper/$IDLE_UNIT" "$UNIT_DIR/$IDLE_UNIT"
